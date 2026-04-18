@@ -16,23 +16,23 @@ class Environment:
         return [dx, dy, pvx, pvy, qvx, qvy]
 
     def step(self, predator, prey):
-        state = self.get_state(predator, prey)
-        tensor_state = torch.tensor(state, dtype=torch.float32)
-        new_velocity = predator.brain.forward(tensor_state)
-        vx, vy = new_velocity[0].item(), new_velocity[1].item()
-        predator.update_velocity((vx, vy))
+        pred_state = self.get_state(predator, prey)
+        pred_tensor = torch.tensor(pred_state, dtype=torch.float32)
+        pred_velocity = predator.brain.forward(pred_tensor)
+        predator.update_velocity((pred_velocity[0].item(), pred_velocity[1].item()))
+
+        prey_state = self.get_state(prey, predator)  
+        prey_tensor = torch.tensor(prey_state, dtype=torch.float32)
+        prey_velocity = prey.brain.forward(prey_tensor)
+        prey.update_velocity((prey_velocity[0].item(), prey_velocity[1].item()))
+
         self._update(predator)
         self._update(prey)
-        return self._compute_reward(predator, prey)
+
+        return predator.compute_reward(prey), prey.compute_reward(predator)
 
     def render(self, entity):
         pygame.draw.circle(self.screen, entity.color, (int(entity.position[0]), int(entity.position[1])), 20)
-
-    def _compute_reward(self, predator, prey):
-        px, py = predator.position
-        qx, qy = prey.position
-        dist = ((qx - px)**2 + (qy - py)**2) ** 0.5
-        return -dist
 
     def _update(self, entity):
         radius = 20
