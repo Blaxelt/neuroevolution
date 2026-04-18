@@ -6,7 +6,7 @@ class Agent:
         self.position = position
         self.velocity = velocity
         self.color = color
-        self.brain = brain if brain is not None else AgentBrain(input_size=4, hidden_size=16, output_size=2)
+        self.brain = brain if brain is not None else AgentBrain(input_size=6, hidden_size=12, output_size=2)
 
     def move(self):
         self.position = (self.position[0] + self.velocity[0], 

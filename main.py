@@ -22,8 +22,7 @@ while running:
             
     screen.fill("white")
 
-    env.update(prey)
-    env.update(predator)
+    env.step(predator, prey)
 
     env.render(prey)
     env.render(predator)
