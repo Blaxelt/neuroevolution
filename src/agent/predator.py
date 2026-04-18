@@ -7,8 +7,8 @@ class Predator(Agent):
         brain = AgentBrain(input_size, hidden_size, output_size)
         super().__init__(name, position, velocity, color="red", brain=brain)
     
-    def compute_reward(self, prey):
-        px, py = self.position
-        qx, qy = prey.position
-        dist = ((qx - px)**2 + (qy - py)**2) ** 0.5
-        return -dist
+    # def compute_reward(self, prey):
+    #     px, py = self.position
+    #     qx, qy = prey.position
+    #     dist = ((qx - px)**2 + (qy - py)**2) ** 0.5
+    #     return -dist

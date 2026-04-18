@@ -16,6 +16,10 @@ class Environment:
         return [dx, dy, pvx, pvy, qvx, qvy]
 
     def step(self, predator, prey):
+        px, py = predator.position
+        qx, qy = prey.position
+        dist_before = ((qx - px)**2 + (qy - py)**2) ** 0.5
+
         pred_state = self.get_state(predator, prey)
         pred_tensor = torch.tensor(pred_state, dtype=torch.float32)
         pred_velocity = predator.brain.forward(pred_tensor)
@@ -29,8 +33,14 @@ class Environment:
         self._update(predator)
         self._update(prey)
 
-        pred_reward = predator.compute_reward(prey)
-        prey_reward = prey.compute_reward(predator)
+        px, py = predator.position
+        qx, qy = prey.position
+        dist_after = ((qx - px)**2 + (qy - py)**2) ** 0.5
+
+        delta = dist_before - dist_after
+
+        pred_reward = delta 
+        prey_reward = -delta
         caught = self._is_caught(predator, prey)
 
         if caught:

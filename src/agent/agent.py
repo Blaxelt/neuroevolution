@@ -16,6 +16,6 @@ class Agent(ABC):
     def update_velocity(self, new_velocity):
         self.velocity = new_velocity
         
-    @abstractmethod
-    def compute_reward(self, other):
-        pass
+    # @abstractmethod
+    # def compute_reward(self, other):
+    #     pass
