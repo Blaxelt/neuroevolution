@@ -1,5 +1,5 @@
 import pygame
-from src.config import WIDTH, HEIGHT
+from src.config import WIDTH, HEIGHT, CAPTURE_RADIUS, CAPTURE_BONUS
 import torch
 
 class Environment:
@@ -29,7 +29,15 @@ class Environment:
         self._update(predator)
         self._update(prey)
 
-        return predator.compute_reward(prey), prey.compute_reward(predator)
+        pred_reward = predator.compute_reward(prey)
+        prey_reward = prey.compute_reward(predator)
+        caught = self._is_caught(predator, prey)
+
+        if caught:
+            pred_reward += CAPTURE_BONUS
+            prey_reward -= CAPTURE_BONUS
+
+        return pred_reward, prey_reward, caught
 
     def render(self, entity):
         pygame.draw.circle(self.screen, entity.color, (int(entity.position[0]), int(entity.position[1])), 20)
@@ -42,3 +50,9 @@ class Environment:
         if y - radius <= 0 or y + radius >= HEIGHT:
             entity.update_velocity((entity.velocity[0], -entity.velocity[1]))
         entity.move()
+
+    def _is_caught(self, predator, prey):
+        px, py = predator.position
+        qx, qy = prey.position
+        dist_sq = (qx - px) ** 2 + (qy - py) ** 2
+        return dist_sq <= CAPTURE_RADIUS ** 2
