@@ -10,6 +10,7 @@ from src.config import (
     INPUT_SIZE,
     HIDDEN_SIZE,
     OUTPUT_SIZE,
+    CAPTURE_BONUS,
 )
 from src.agent.prey import Prey
 from src.agent.predator import Predator
@@ -28,8 +29,8 @@ def make_prey():
     return Prey("Prey", brain_config=(INPUT_SIZE, HIDDEN_SIZE, OUTPUT_SIZE))
 
 def reset(predator, prey):
-    predator.position = (random.uniform(20, WIDTH), random.uniform(20, HEIGHT))
-    prey.position = (random.uniform(20, WIDTH), random.uniform(20, HEIGHT))
+    predator.position = (random.uniform(20, WIDTH - 20), random.uniform(20, HEIGHT - 20))
+    prey.position = (random.uniform(20, WIDTH - 20), random.uniform(20, HEIGHT - 20))
     predator.velocity = (1, 1)
     prey.velocity = (1, 1)
 
@@ -38,12 +39,16 @@ def run_episode_headless(predator, prey, env):
     reset(predator, prey)
     pred_fitness = 0.0
     prey_fitness = 0.0
+    done = False
     for _ in range(EPISODE_STEPS):
         pred_reward, prey_reward, done = env.step(predator, prey)
         pred_fitness += pred_reward
         prey_fitness += prey_reward
         if done:
             break
+    if not done:
+        pred_fitness -= CAPTURE_BONUS
+        prey_fitness += CAPTURE_BONUS
     return pred_fitness, prey_fitness
 
 def run_episode_visual(predator, prey, env, screen, clock):
@@ -62,7 +67,7 @@ def run_episode_visual(predator, prey, env, screen, clock):
         env.render(predator)
         env.render(prey)
         pygame.display.flip()
-        clock.tick(120)
+        clock.tick(60)
         if done:
             break
     return pred_fitness, prey_fitness
@@ -97,9 +102,11 @@ for generation in range(N_GENERATIONS):
 
     best_pred_idx = pred_fitnesses.index(max(pred_fitnesses))
     best_prey_idx = prey_fitnesses.index(max(prey_fitnesses))
-    print(f"Gen {generation:3d} | Best predator: {pred_fitnesses[best_pred_idx]:.1f} | Best prey: {prey_fitnesses[best_prey_idx]:.1f}")
+    avg_pred = sum(pred_fitnesses) / len(pred_fitnesses)
+    avg_prey = sum(prey_fitnesses) / len(prey_fitnesses)
+    print(f"Gen {generation:3d} | Predator (Best: {pred_fitnesses[best_pred_idx]:.1f}, Avg: {avg_pred:.1f}) | Prey (Best: {prey_fitnesses[best_prey_idx]:.1f}, Avg: {avg_prey:.1f})")
 
-    if generation % 20 == 0 or generation == N_GENERATIONS - 1:
+    if generation % 50 == 0 or generation == N_GENERATIONS - 1:
         pygame.init()
         screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption(f"Gen {generation} — best agent")
