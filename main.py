@@ -2,9 +2,10 @@ import pygame
 from src.config import WIDTH, HEIGHT
 from src.agent.prey import Prey
 from src.agent.predator import Predator
-from src.rendering.environment import Environment
+from src.environment.environment import Environment
 
 pygame.init()
+pygame.display.set_caption("Predator-Prey Simulation")
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 

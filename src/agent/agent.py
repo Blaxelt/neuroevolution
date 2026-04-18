@@ -1,12 +1,14 @@
+from src.brain.agent_brain import AgentBrain
+
 class Agent:
-    def __init__(self, name, position=(640, 360), velocity=(1, 1), color="blue"):
+    def __init__(self, name, position=(640, 360), velocity=(1, 1), color="blue", brain=None):
         self.name = name
         self.position = position
         self.velocity = velocity
         self.color = color
+        self.brain = brain if brain is not None else AgentBrain(input_size=4, hidden_size=16, output_size=2)
 
     def move(self):
-        # Update position based on velocity
         self.position = (self.position[0] + self.velocity[0], 
                          self.position[1] + self.velocity[1])
         
