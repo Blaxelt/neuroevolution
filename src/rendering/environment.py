@@ -14,9 +14,8 @@ class Environment:
         if y - radius <= 0 or y + radius >= HEIGHT:
             entity.update_velocity((entity.velocity[0], -entity.velocity[1]))
 
-        entity.update_pos()
+        entity.move()
 
     def render(self, entity):
-        self.screen.fill("white")
         x, y = entity.position
-        pygame.draw.circle(self.screen, "blue", (int(x), int(y)), 20)
+        pygame.draw.circle(self.screen, entity.color, (int(x), int(y)), 20)

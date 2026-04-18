@@ -1,13 +1,16 @@
 import pygame
 from src.config import WIDTH, HEIGHT
-from src.agent.agent import Agent
+from src.agent.prey import Prey
+from src.agent.predator import Predator
 from src.rendering.environment import Environment
 
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 clock = pygame.time.Clock()
 
-entity = Agent("Thing")
+prey = Prey("Prey")
+predator = Predator("Predator")
+
 env = Environment(screen)
 
 running = True
@@ -15,9 +18,14 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
+            
+    screen.fill("white")
 
-    env.update(entity)
-    env.render(entity)
+    env.update(prey)
+    env.update(predator)
+
+    env.render(prey)
+    env.render(predator)
 
     pygame.display.flip()
     clock.tick(60)
