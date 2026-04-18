@@ -17,11 +17,22 @@ class Environment:
 
     def step(self, predator, prey):
         state = self.get_state(predator, prey)
-        tensor_state = torch.Tensor(state)
+        tensor_state = torch.tensor(state, dtype=torch.float32)
         new_velocity = predator.brain.forward(tensor_state)
-        predator.update_velocity(new_velocity)
+        vx, vy = new_velocity[0].item(), new_velocity[1].item()
+        predator.update_velocity((vx, vy))
         self._update(predator)
         self._update(prey)
+        return self._compute_reward(predator, prey)
+
+    def render(self, entity):
+        pygame.draw.circle(self.screen, entity.color, (int(entity.position[0]), int(entity.position[1])), 20)
+
+    def _compute_reward(self, predator, prey):
+        px, py = predator.position
+        qx, qy = prey.position
+        dist = ((qx - px)**2 + (qy - py)**2) ** 0.5
+        return -dist
 
     def _update(self, entity):
         radius = 20
@@ -31,7 +42,3 @@ class Environment:
         if y - radius <= 0 or y + radius >= HEIGHT:
             entity.update_velocity((entity.velocity[0], -entity.velocity[1]))
         entity.move()
-
-    def render(self, entity):
-        x, y = entity.position
-        pygame.draw.circle(self.screen, entity.color, (int(x), int(y)), 20)
