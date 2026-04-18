@@ -1,6 +1,7 @@
+from abc import ABC, abstractmethod
 from src.brain.agent_brain import AgentBrain
 
-class Agent:
+class Agent(ABC):
     def __init__(self, name, position=(640, 360), velocity=(1, 1), color="blue", brain=None):
         self.name = name
         self.position = position
@@ -15,3 +16,6 @@ class Agent:
     def update_velocity(self, new_velocity):
         self.velocity = new_velocity
         
+    @abstractmethod
+    def compute_reward(self, other):
+        pass
