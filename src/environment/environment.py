@@ -29,13 +29,21 @@ class Environment:
 
         pred_state = self.get_state(predator, prey)
         pred_tensor = torch.tensor(pred_state, dtype=torch.float32)
-        pred_velocity = predator.brain.forward(pred_tensor)
-        predator.update_velocity((pred_velocity[0].item() * 3, pred_velocity[1].item() * 3))
+        pred_accel = predator.brain.forward(pred_tensor)
+        
+        pvx, pvy = predator.velocity
+        pvx = (pvx + pred_accel[0].item() * 1.5) * 0.75
+        pvy = (pvy + pred_accel[1].item() * 1.5) * 0.75
+        predator.update_velocity((pvx, pvy))
 
         prey_state = self.get_state(prey, predator)  
         prey_tensor = torch.tensor(prey_state, dtype=torch.float32)
-        prey_velocity = prey.brain.forward(prey_tensor)
-        prey.update_velocity((prey_velocity[0].item() * 3, prey_velocity[1].item() * 3))
+        prey_accel = prey.brain.forward(prey_tensor)
+        
+        qvx, qvy = prey.velocity
+        qvx = (qvx + prey_accel[0].item() * 1.5) * 0.85
+        qvy = (qvy + prey_accel[1].item() * 1.5) * 0.85
+        prey.update_velocity((qvx, qvy))
 
         self._update(predator)
         self._update(prey)
